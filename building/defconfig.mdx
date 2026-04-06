@@ -1,0 +1,231 @@
+---
+title: "Default Configurations"
+description: "Reference for the five provided defconfig files and the devices and options each one enables."
+---
+
+## Overview
+
+The `defconfig/` directory contains five pre-built configuration files. Each file is a minimal `.config` that sets the correct SoC target, enables the matching device profiles, and activates the MTK Wi-Fi driver options for that hardware class.
+
+Copy the file that matches your router to the project root and rename it `.config` before running `make menuconfig` or starting a build.
+
+## Defconfig summary
+
+| File | Target SoC | Wi-Fi class | Notable devices |
+|------|-----------|-------------|-----------------|
+| `mt7981-ax3000.config` | MT7981 | AX3000 (dual-band) | Xiaomi AX3000T, CMCC RAX3000M, GL.iNet GL-MT3000, H3C NX30 Pro, and many others |
+| `mt7986-ax6000.config` | MT7986 | AX6000 (dual-band) | Xiaomi Redmi Router AX6000, GL.iNet GL-MT6000, TP-Link TL-XDR6086/6088, Ruijie RG-X60 Pro |
+| `mt7986-ax6000-256m.config` | MT7986 | AX6000 (dual-band, 256 MB RAM) | Netcore N60 |
+| `mt7986-ax7800.config` | MT7986 | AX7800 (tri-band) | Zyxel EX5700 |
+| `mt7986-ax4200.config` | MT7986 | AX4200 (dual-band) | Banana Pi R3MINI (NAND and eMMC variants) |
+
+## mt7981-ax3000.config
+
+**Target SoC:** MT7981  
+**Wi-Fi SKU:** AX3000
+
+This is the defconfig for all MT7981-based routers. MT7981 is a single-chip SoC that integrates a dual-band Wi-Fi 6 radio (2.4 GHz + 5 GHz) without a secondary radio chip.
+
+### Enabled device profiles
+
+Includes targets for: ABT ASR3000, Cetron CT3003, CMCC A10, CMCC RAX3000M (NAND and eMMC), CMCC XR30 (NAND and eMMC), GL.iNet GL-MT2500, GL.iNet GL-MT3000, H3C NX30 Pro, Honor FUR-602, IMOU LC-HX3001, JCG Q30, KONKA KOMI-A31, Livinet ZR-3020, 360 T7 (108M), CLT R30B1 (112M), Newland NL-WR8103, Newland NL-WR9103, Nokia EA0326GMP, Nradio WT9103, Routerich AX3000, Ruijie RG-X30E (stock and firmware2), Ruijie RG-X30E Pro (stock and firmware2), Xiaomi MI Router AX3000T (standard and stock and AN8855 variants), Xiaomi MI Router WR30U (112M and stock).
+
+### Copy command
+
+```bash
+cp -f defconfig/mt7981-ax3000.config .config
+```
+
+### Distinguishing options
+
+```text
+CONFIG_TARGET_mediatek_mt7981=y
+CONFIG_MTK_CHIP_MT7981=y
+CONFIG_MTK_CONNINFRA_APSOC_MT7981=y
+CONFIG_MTK_FIRST_IF_MT7981=y
+CONFIG_MTK_MT_WIFI_MT7981_DEFAULT_FIRMWARE=y
+CONFIG_WARP_CHIPSET="mt7981"
+CONFIG_first_card_name="MT7981"
+CONFIG_MTK_MEMORY_SHRINK=y
+CONFIG_MTK_MEMORY_SHRINK_AGGRESS=y
+```
+
+`CONFIG_MTK_MEMORY_SHRINK` and `CONFIG_MTK_MEMORY_SHRINK_AGGRESS` are present here (shared with the 256 MB MT7986 config) because MT7981 devices typically ship with 256 MB or 512 MB of RAM.
+
+---
+
+## mt7986-ax6000.config
+
+**Target SoC:** MT7986  
+**Wi-Fi SKU:** AX6000
+
+This is the standard defconfig for MT7986-based AX6000-class routers. MT7986 is a dual-chip design that pairs the MT7986 SoC with an MT7976 analog front-end die to deliver a 4×4 5 GHz + 4×4 2.4 GHz dual-band configuration.
+
+### Enabled device profiles
+
+Includes targets for: GL.iNet GL-MT6000, JD Cloud RE-CP-03, Ruijie RG-X60 Pro (standard and stock), TP-Link TL-XDR6086, TP-Link TL-XDR6088, Xiaomi Redmi Router AX6000 (standard and stock).
+
+### Copy command
+
+```bash
+cp -f defconfig/mt7986-ax6000.config .config
+```
+
+### Distinguishing options
+
+```text
+CONFIG_TARGET_mediatek_mt7986=y
+CONFIG_MTK_CHIP_MT7986=y
+CONFIG_MTK_CONNINFRA_APSOC_MT7986=y
+CONFIG_MTK_FIRST_IF_MT7986=y
+CONFIG_MTK_MT_WIFI_MT7986_DEFAULT_FIRMWARE=y
+CONFIG_MTK_WIFI_ADIE_TYPE="mt7976"
+CONFIG_MTK_WIFI_SKU_TYPE="AX6000"
+CONFIG_WARP_CHIPSET="mt7986"
+CONFIG_first_card_name="MT7986"
+CONFIG_WARP_MEMORY_LEAK_DBG=y
+CONFIG_MTK_THERMAL_PROTECT_SUPPORT=y
+```
+
+---
+
+## mt7986-ax6000-256m.config
+
+**Target SoC:** MT7986  
+**Wi-Fi SKU:** AX6000
+
+<Note>
+  This defconfig is intended for MT7986-based AX6000-class routers that ship with only 256 MB of RAM. The key difference from `mt7986-ax6000.config` is the inclusion of `CONFIG_MTK_MEMORY_SHRINK` and `CONFIG_MTK_MEMORY_SHRINK_AGGRESS`, which reduce the Wi-Fi driver's memory footprint to fit within the tighter RAM budget.
+</Note>
+
+### Enabled device profiles
+
+Targets the Netcore N60 only.
+
+### Copy command
+
+```bash
+cp -f defconfig/mt7986-ax6000-256m.config .config
+```
+
+### Distinguishing options
+
+```text
+CONFIG_MTK_MEMORY_SHRINK=y
+CONFIG_MTK_MEMORY_SHRINK_AGGRESS=y
+CONFIG_MTK_WIFI_SKU_TYPE="AX6000"
+# WARP_MEMORY_LEAK_DBG is absent (differs from standard ax6000 config)
+```
+
+All other MT7986 and AX6000 options are identical to `mt7986-ax6000.config`.
+
+---
+
+## mt7986-ax7800.config
+
+**Target SoC:** MT7986  
+**Wi-Fi SKU:** AX7800
+
+This defconfig adds a second Wi-Fi radio chip (MT7916) to the MT7986 platform, enabling tri-band operation (2.4 GHz + 5 GHz + 6 GHz is not present here; rather the MT7916 provides an additional 5 GHz band). The AX7800 SKU total is achieved by combining the MT7986 embedded radio with the external MT7916 PCIe radio.
+
+### Enabled device profiles
+
+Targets the Zyxel EX5700.
+
+### Copy command
+
+```bash
+cp -f defconfig/mt7986-ax7800.config .config
+```
+
+### Distinguishing options
+
+```text
+CONFIG_MTK_CHIP_MT7916=y
+CONFIG_MTK_CHIP_MT7986=y
+CONFIG_MTK_MULTI_INF_SUPPORT=y
+CONFIG_MTK_MT_WIFI_MT7916_DEFAULT_FIRMWARE=y
+CONFIG_MTK_MT_WIFI_MT7986_DEFAULT_FIRMWARE=y
+CONFIG_MTK_SECOND_IF_EEPROM_FLASH=y
+CONFIG_MTK_SECOND_IF_IPAILNA=y
+CONFIG_MTK_SECOND_IF_MT7916=y
+CONFIG_MTK_RT_SECOND_CARD_EEPROM="flash"
+CONFIG_MTK_RT_SECOND_IF_RF_OFFSET=0xc8000
+CONFIG_MTK_WIFI_SKU_TYPE="AX7800"
+CONFIG_MTK_6G_SUPPORT=y
+CONFIG_MTK_LED_CONTROL_SUPPORT=y
+CONFIG_second_card=y
+CONFIG_second_card_name="MT7916"
+```
+
+The second radio is configured independently from the first; each has its own EEPROM flash offset.
+
+---
+
+## mt7986-ax4200.config
+
+**Target SoC:** MT7986  
+**Wi-Fi SKU:** AX4200
+
+This defconfig targets the Banana Pi R3MINI, a compact developer board based on the MT7986 SoC. Unlike the AX6000 configs, this one uses MT7981 firmware for the embedded radio (`CONFIG_MTK_MT_WIFI_MT7981_DEFAULT_FIRMWARE`) rather than the MT7986 firmware, reflecting a different radio configuration used on this board. It also includes ModemManager support for optional LTE modems.
+
+### Enabled device profiles
+
+Targets the Banana Pi R3MINI in both NAND and eMMC storage variants.
+
+### Copy command
+
+```bash
+cp -f defconfig/mt7986-ax4200.config .config
+```
+
+### Distinguishing options
+
+```text
+CONFIG_MTK_WIFI_SKU_TYPE="AX4200"
+CONFIG_MTK_MT_WIFI_MT7981_DEFAULT_FIRMWARE=y
+CONFIG_MODEMMANAGER_WITH_AT_COMMAND_VIA_DBUS=y
+# CONFIG_MTK_THERMAL_PROTECT_SUPPORT is absent
+# CONFIG_MTK_PHY_ICS_SUPPORT is present
+CONFIG_MTK_SECOND_IF_NONE=y
+```
+
+---
+
+## Customizing after copying
+
+After copying a defconfig, run `make menuconfig` to adjust device profiles or packages:
+
+```bash
+cp -f defconfig/mt7986-ax6000.config .config
+make menuconfig
+```
+
+To add a package, find it in the menu and mark it `[*]` (built-in) or `[M]` (module). To remove a device profile you do not need, navigate to **Target Devices** and deselect it.
+
+After exiting the menu, run `make defconfig` to fill in implied defaults:
+
+```bash
+make defconfig
+```
+
+To save only the options you changed relative to the defaults, use `diffconfig.sh`:
+
+```bash
+./scripts/diffconfig.sh > my-changes.config
+```
+
+<Tip>
+  Store your `my-changes.config` file in version control. You can reconstruct a full `.config` at any time by copying a base defconfig and applying your diff on top.
+</Tip>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Build configuration" icon="sliders" href="/building/configuration">
+    Learn how to navigate `make menuconfig` and understand key CONFIG symbols.
+  </Card>
+  <Card title="Compiling firmware" icon="hammer" href="/building/compiling">
+    Start the build and locate the output firmware images.
+  </Card>
+</CardGroup>

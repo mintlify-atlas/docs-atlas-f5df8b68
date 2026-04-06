@@ -1,0 +1,164 @@
+---
+title: "Troubleshooting"
+description: "Solutions to common build errors, flashing issues, and runtime problems with ImmortalWrt MT798x."
+---
+
+## Build issues
+
+<AccordionGroup>
+  <Accordion title="Build fails with 'missing dependencies'">
+    Ensure all system packages are installed. On Ubuntu 20.04:
+
+    ```bash
+    sudo apt update -y
+    sudo apt full-upgrade -y
+    sudo apt install -y ack antlr3 asciidoc autoconf automake autopoint binutils bison build-essential \
+      bzip2 ccache clang clangd cmake cpio curl device-tree-compiler ecj fastjar flex gawk gettext gcc-multilib \
+      g++-multilib git gperf haveged help2man intltool lib32gcc-s1 libc6-dev-i386 libelf-dev libglib2.0-dev \
+      libgmp3-dev libltdl-dev libmpc-dev libmpfr-dev libncurses5-dev libncursesw5 libncursesw5-dev libreadline-dev \
+      libssl-dev libtool lld lldb lrzsz mkisofs msmtp nano ninja-build p7zip p7zip-full patch pkgconf python2.7 \
+      python3 python3-pip python3-ply python3-docutils qemu-utils re2c rsync scons squashfs-tools subversion swig \
+      texinfo uglifyjs upx-ucl unzip vim wget xmlto xxd zlib1g-dev
+    ```
+  </Accordion>
+
+  <Accordion title="Download failures during build">
+    Some source tarballs may be slow or unavailable. Pre-download all sources before the main build:
+
+    ```bash
+    make download
+    ```
+
+    If a specific source fails, you can manually place the tarball in the `dl/` directory. The build system will verify the SHA256 hash.
+  </Accordion>
+
+  <Accordion title="Out of disk space">
+    A full build requires at least 25 GB of free disk space. Clean intermediate build artifacts:
+
+    ```bash
+    make clean        # clean output (bin/) and build_dir/
+    make dirclean     # also clean toolchain
+    make distclean    # full clean including .config and feeds
+    ```
+
+    <Warning>
+    `make distclean` removes `.config` and all downloaded feeds. You will need to re-run `./scripts/feeds update -a && ./scripts/feeds install -a` and re-copy your defconfig.
+    </Warning>
+  </Accordion>
+
+  <Accordion title="Kernel build fails with symbol errors">
+    Run the build in verbose single-threaded mode to find the exact error:
+
+    ```bash
+    make target/linux/compile -j1 V=s 2>&1 | tee /tmp/kernel-build.log
+    ```
+
+    Check `/tmp/kernel-build.log` for the failing compilation unit. Missing kernel config symbols are a common cause — verify your `.config` with:
+
+    ```bash
+    make menuconfig
+    ```
+  </Accordion>
+
+  <Accordion title="Feeds install fails or packages are missing in menuconfig">
+    Re-run the feed commands in order:
+
+    ```bash
+    ./scripts/feeds update -a
+    ./scripts/feeds install -a
+    ```
+
+    If a package is still missing, check that its feed entry in `feeds.conf.default` is correct and the repository is accessible.
+  </Accordion>
+</AccordionGroup>
+
+## Flashing issues
+
+<AccordionGroup>
+  <Accordion title="Router won't boot after flashing">
+    If the router is unresponsive after flashing, try TFTP recovery:
+
+    1. Set your computer's IP to `192.168.1.2`
+    2. Start a TFTP server with the firmware image in the root directory
+    3. Hold the reset button while powering on the router to enter recovery mode
+
+    Refer to the OpenWrt wiki page for your specific device for exact recovery procedures.
+  </Accordion>
+
+  <Accordion title="'Invalid image' error in LuCI when uploading sysupgrade.bin">
+    Verify you are using the correct image for your device. The filename contains the device identifier, e.g.:
+
+    ```
+    immortalwrt-mediatek-mt7986-xiaomi_redmi-router-ax6000-squashfs-sysupgrade.bin
+    ```
+
+    If you built the firmware yourself, confirm the correct device profile was selected in `make menuconfig` under **Target Profile**.
+  </Accordion>
+
+  <Accordion title="Using factory.bin vs sysupgrade.bin">
+    - **`factory.bin`** — for SPI-NAND/UBI devices coming from stock firmware. Creates the UBI partition structure.
+    - **`sysupgrade.bin`** — for upgrading an existing OpenWrt/ImmortalWrt installation.
+
+    Flashing `sysupgrade.bin` to a device still running stock firmware will likely fail or brick the device.
+  </Accordion>
+</AccordionGroup>
+
+## Runtime issues
+
+<AccordionGroup>
+  <Accordion title="Wi-Fi not working after boot">
+    Check that the `mt_wifi` module loaded correctly:
+
+    ```bash
+    lsmod | grep mt_wifi
+    dmesg | grep -i wifi
+    ```
+
+    If the module is missing, verify it was included in your build via `make menuconfig` under **Kernel modules → Wireless Drivers**.
+
+    Also check that the EEPROM calibration data is present:
+
+    ```bash
+    ls /sys/bus/platform/drivers/mt7986-wmac/
+    ```
+  </Accordion>
+
+  <Accordion title="Hardware acceleration not working / low throughput">
+    Verify the HNAT and WARP modules are loaded:
+
+    ```bash
+    lsmod | grep -E "mediatek_hnat|mtk_warp"
+    ```
+
+    Check the Turbo ACC status in LuCI: **Network → Turbo ACC**.
+
+    If modules are missing, ensure `CONFIG_MTK_FAST_NAT_SUPPORT` and the warp package are selected in your build config.
+  </Accordion>
+
+  <Accordion title="Cannot access LuCI after flashing">
+    The default address is `http://192.168.1.1` (or `http://immortalwrt.lan`). Username: `root`, no password.
+
+    If the web UI is unreachable:
+    1. Try SSH: `ssh root@192.168.1.1`
+    2. Check your computer's IP is in the `192.168.1.0/24` subnet
+    3. Wait up to 3 minutes — first boot takes longer to initialize services
+  </Accordion>
+
+  <Accordion title="opkg package installation fails">
+    Update the package list first:
+
+    ```bash
+    opkg update
+    opkg install <package-name>
+    ```
+
+    If the router cannot reach the internet, check WAN configuration under **Network → Interfaces**.
+  </Accordion>
+</AccordionGroup>
+
+## Getting help
+
+- **Telegram**: [@ctcgfw_openwrt_discuss](https://t.me/ctcgfw_openwrt_discuss)
+- **Matrix**: [#immortalwrt:matrix.org](https://matrix.to/#/#immortalwrt:matrix.org)
+- **GitHub Issues**: [hanwckf/immortalwrt-mt798x](https://github.com/hanwckf/immortalwrt-mt798x/issues)
+- **Project info**: [cmi.hanwckf.top/p/immortalwrt-mt798x](https://cmi.hanwckf.top/p/immortalwrt-mt798x/)

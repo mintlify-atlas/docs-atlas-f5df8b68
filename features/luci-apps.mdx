@@ -1,0 +1,71 @@
+---
+title: "MTK LuCI Applications"
+description: "MediaTek-specific LuCI web UI applications included in ImmortalWrt MT798x for Wi-Fi configuration, hardware acceleration, and QoS."
+---
+
+ImmortalWrt MT798x ships several MTK-specific LuCI applications under `package/mtk/applications/`. These provide web-based management of MediaTek hardware features that are not covered by standard OpenWrt LuCI packages.
+
+## luci-app-mtk
+
+**Package:** `luci-app-mtk`  
+**Menu path:** Network → MTK Config  
+**Depends on:** `datconf-lua`
+
+A LuCI panel for MediaTek proprietary wireless configuration. It exposes advanced driver-level settings not available through the standard wireless configuration UI, including:
+
+- Per-radio advanced parameters
+- DBDC configuration
+- APCLI (AP client) settings
+- EEPROM and RF calibration status
+
+This app uses `datconf` — a MediaTek configuration daemon — as its backend.
+
+## luci-app-mtwifi-cfg
+
+**Package:** `luci-app-mtwifi-cfg`  
+**Menu path:** Network → MTK Wi-Fi Config
+
+An alternative Wi-Fi configuration interface that communicates with the `mtwifi-cfg` daemon. It provides a unified interface for configuring both the 2.4 GHz and 5 GHz radios with MTK-specific options.
+
+The `mtwifi-cfg` package (`package/mtk/applications/mtwifi-cfg/`) provides the underlying configuration daemon and shell-based tools.
+
+## luci-app-turboacc-mtk
+
+**Package:** `luci-app-turboacc-mtk`  
+**Menu path:** Network → Turbo ACC  
+**Depends on:** `kmod-tcp-bbr`
+
+Controls the MTK hardware acceleration stack:
+
+| Setting | Description |
+|---------|-------------|
+| Software flow offload | Linux kernel conntrack-based offload |
+| Hardware flow offload | MTK HNAT hardware path |
+| BBR congestion control | TCP BBR algorithm via `kmod-tcp-bbr` |
+
+<Warning>
+`luci-app-turboacc-mtk` conflicts with the upstream `luci-app-turboacc`. Do not install both — the MTK variant is pre-selected in all defconfig profiles.
+</Warning>
+
+## luci-app-eqos-mtk
+
+**Package:** `luci-app-eqos-mtk`  
+**Menu path:** Network → EQoS
+
+Provides per-device bandwidth control using the MTK Ethernet QoS (EQoS) hardware block. You can assign upload and download rate limits to individual IP or MAC addresses.
+
+## Other MTK applications
+
+| Package | Description |
+|---------|-------------|
+| `8021xd` | 802.1X authenticator daemon for wired port authentication |
+| `datconf` | MediaTek configuration daemon (backend for luci-app-mtk) |
+| `mii_mgr` | MII register management utility for Ethernet PHY debugging |
+| `mtk-smp` | SMP affinity management for MediaTek CPUs |
+| `mtkhqos_util` | HW QoS utility |
+| `regs` | Register read/write utility for debugging |
+| `switch` | Ethernet switch configuration utility |
+
+<Note>
+All MTK LuCI applications are included in the default defconfig profiles. They are available immediately after flashing without additional package installation.
+</Note>

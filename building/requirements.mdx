@@ -1,0 +1,88 @@
+---
+title: "Build Requirements"
+description: "System requirements and dependency installation for building ImmortalWrt MT798x firmware."
+---
+
+## System requirements
+
+| Requirement | Minimum | Recommended |
+|-------------|---------|-------------|
+| OS | GNU/Linux (case-sensitive FS) | Ubuntu 20.04 LTS |
+| Architecture | AMD64 | AMD64 |
+| RAM | 4 GB | 8 GB or more |
+| Free disk space | 25 GB | 50 GB or more |
+| Internet | Required | Required |
+
+<Warning>
+  Do everything as an unprivileged user. Do **not** run the build as root or with `sudo`. Several parts of the build system will refuse to continue if invoked as root.
+</Warning>
+
+<Warning>
+  The full path to your build directory must not contain spaces or non-ASCII characters. A path such as `/home/user/my build/` will cause build failures.
+</Warning>
+
+## Install dependencies
+
+<Tabs>
+  <Tab title="Method 1: APT">
+    Install all required packages directly from the Ubuntu package manager:
+
+    ```bash
+    sudo apt update -y
+    sudo apt full-upgrade -y
+    sudo apt install -y ack antlr3 asciidoc autoconf automake autopoint binutils bison build-essential \
+      bzip2 ccache clang clangd cmake cpio curl device-tree-compiler ecj fastjar flex gawk gettext gcc-multilib \
+      g++-multilib git gperf haveged help2man intltool lib32gcc-s1 libc6-dev-i386 libelf-dev libglib2.0-dev \
+      libgmp3-dev libltdl-dev libmpc-dev libmpfr-dev libncurses5-dev libncursesw5 libncursesw5-dev libreadline-dev \
+      libssl-dev libtool lld lldb lrzsz mkisofs msmtp nano ninja-build p7zip p7zip-full patch pkgconf python2.7 \
+      python3 python3-pip python3-ply python3-docutils qemu-utils re2c rsync scons squashfs-tools subversion swig \
+      texinfo uglifyjs upx-ucl unzip vim wget xmlto xxd zlib1g-dev
+    ```
+  </Tab>
+  <Tab title="Method 2: Init script">
+    Use the ImmortalWrt bootstrap script, which installs and configures all dependencies automatically:
+
+    ```bash
+    sudo bash -c 'bash <(curl -sL https://build-scripts.immortalwrt.eu.org/init_build_environment.sh)'
+    ```
+
+    <Note>
+      The init script runs as root via `sudo bash -c`. The script itself handles the required setup. Your subsequent build commands must still be run as a regular user without `sudo`.
+    </Note>
+  </Tab>
+</Tabs>
+
+## Platform notes
+
+### Windows Subsystem for Linux (WSL)
+
+Building inside WSL is possible but requires removing Windows directories from `PATH`. Windows paths (such as those pointing to `C:\Windows\System32`) interfere with the build system and cause tool resolution failures.
+
+See the [OpenWrt WSL documentation](https://openwrt.org/docs/guide-developer/build-system/wsl) for step-by-step instructions.
+
+### macOS
+
+Building on macOS is **not recommended** and carries no warranty. If you need to attempt it, refer to the [OpenWrt macOS build system documentation](https://openwrt.org/docs/guide-developer/build-system/buildroot.exigence.macosx) for tips.
+
+### Non-AMD64 architectures
+
+Using a CPU based on a different architecture (ARM64, for example) is not officially supported. It may be possible with additional workarounds but carries no warranty.
+
+## Disk layout
+
+The build system requires a case-sensitive filesystem. On Linux this is the default for most filesystems (ext4, btrfs, xfs). On macOS you must clone the repository to a case-sensitive APFS or HFS+ volume.
+
+<Tip>
+  Place the build directory on a fast local disk rather than a network share or external drive. Build times are heavily I/O-bound, and slow storage significantly increases compile times.
+</Tip>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Build configuration" icon="sliders" href="/building/configuration">
+    Learn how to use `make menuconfig` to select target devices and packages.
+  </Card>
+  <Card title="Compiling firmware" icon="hammer" href="/building/compiling">
+    Run the build and locate the output images.
+  </Card>
+</CardGroup>

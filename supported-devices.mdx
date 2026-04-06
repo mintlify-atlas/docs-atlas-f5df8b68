@@ -1,0 +1,120 @@
+---
+title: "Supported Devices"
+description: "Complete list of MT7981 and MT7986 routers supported by the ImmortalWrt MT798x build system, organized by SoC and storage type."
+---
+
+Devices are defined in `target/linux/mediatek/image/mt7981.mk` and `target/linux/mediatek/image/mt7986.mk`. Each entry includes the vendor-assigned model name and the storage interface used for the firmware image.
+
+Storage types:
+- **SPI-NAND/UBI** — NAND flash using UBI volume management. Produces both a `factory.bin` and a `sysupgrade.bin`.
+- **eMMC** — Embedded MultiMediaCard storage. Produces a `sysupgrade.bin` only.
+- **SPI-NOR** — NOR flash. Produces a `sysupgrade.bin` only.
+- **SD** — SD card storage. Produces a `sysupgrade.bin` only.
+
+---
+
+## MT7986 devices
+
+MT7986 is a dual-core Cortex-A53 SoC supporting AX6000 and higher Wi-Fi classes. Some devices use a secondary MT7916 radio die to achieve AX7800 tri-band configurations.
+
+| Vendor | Model | Storage | Notes |
+|--------|-------|---------|-------|
+| Xiaomi | Redmi Router AX6000 | SPI-NAND/UBI | |
+| Xiaomi | Redmi Router AX6000 (stock layout) | SPI-NAND/UBI | For flashing from stock firmware |
+| GL.iNet | GL-MT6000 | eMMC | |
+| JDCloud | RE-CP-03 | eMMC | |
+| Ruijie | RG-X60 Pro | eMMC | |
+| Ruijie | RG-X60 Pro (stock layout) | eMMC | For flashing from stock firmware |
+| TP-Link | TL-XDR6086 | SPI-NAND/UBI | |
+| TP-Link | TL-XDR6088 | SPI-NAND/UBI | |
+| Netcore | N60 | SPI-NAND/UBI | 256 MB RAM variant |
+| Banana Pi | BPI-R3MINI | SPI-NAND/UBI | AX4200 class; standard UBI layout |
+| Banana Pi | BPI-R3MINI | SPI-NAND/UBI | AX4200 class; 110 MB UBI layout |
+| Banana Pi | BPI-R3MINI | eMMC | AX4200 class |
+| Zyxel | EX5700 | SPI-NAND/UBI | AX7800 class; MT7986 + MT7916 radios |
+| MediaTek | mt7986a-ax6000-spim-nor-rfb | SPI-NOR | Reference board |
+| MediaTek | mt7986a-ax6000-spim-nand-rfb | SPI-NAND/UBI | Reference board |
+| MediaTek | mt7986a-ax6000-snfi-nand-rfb | SPI-NAND/UBI | Reference board |
+| MediaTek | mt7986a-ax6000-emmc-rfb | eMMC | Reference board |
+| MediaTek | mt7986a-ax6000-2500wan-spim-nor-rfb | SPI-NOR | Reference board, 2.5G WAN |
+| MediaTek | mt7986a-ax6000-2500wan-spim-nand-rfb | SPI-NAND/UBI | Reference board, 2.5G WAN |
+| MediaTek | mt7986a-ax6000-2500wan-gsw-spim-nand-rfb | SPI-NAND/UBI | Reference board, 2.5G WAN + GSW |
+| MediaTek | mt7986a-ax6000-2500wan-sd-rfb | SD | Reference board, 2.5G WAN |
+| MediaTek | mt7986a-ax8400-spim-nand-rfb | SPI-NAND/UBI | Reference board, AX8400 |
+| MediaTek | mt7986a-ax8400-2500wan-spim-nand-rfb | SPI-NAND/UBI | Reference board, AX8400, 2.5G WAN |
+| MediaTek | mt7986a-ax7800-spim-nor-rfb | SPI-NOR | Reference board, AX7800 |
+| MediaTek | mt7986a-ax7800-spim-nand-rfb | SPI-NAND/UBI | Reference board, AX7800 |
+| MediaTek | mt7986a-ax7800-2500wan-spim-nor-rfb | SPI-NOR | Reference board, AX7800, 2.5G WAN |
+| MediaTek | mt7986a-ax7800-2500wan-spim-nand-rfb | SPI-NAND/UBI | Reference board, AX7800, 2.5G WAN |
+| MediaTek | mt7986b-ax6000-spim-nor-rfb | SPI-NOR | Reference board (MT7986B die) |
+| MediaTek | mt7986b-ax6000-spim-nand-rfb | SPI-NAND/UBI | Reference board (MT7986B die) |
+| MediaTek | mt7986b-ax6000-snfi-nand-rfb | SPI-NAND/UBI | Reference board (MT7986B die) |
+| MediaTek | mt7986b-ax6000-emmc-rfb | eMMC | Reference board (MT7986B die) |
+| MediaTek | mt7986b-ax6000-2500wan-spim-nor-rfb | SPI-NOR | Reference board (MT7986B die), 2.5G WAN |
+| MediaTek | mt7986b-ax6000-2500wan-spim-nand-rfb | SPI-NAND/UBI | Reference board (MT7986B die), 2.5G WAN |
+| MediaTek | mt7986b-ax6000-2500wan-gsw-spim-nand-rfb | SPI-NAND/UBI | Reference board (MT7986B die), 2.5G WAN + GSW |
+| MediaTek | mt7986b-ax6000-2500wan-snfi-nand-rfb | SPI-NAND/UBI | Reference board (MT7986B die), 2.5G WAN |
+| MediaTek | mt7986b-ax6000-2500wan-sd-rfb | SD | Reference board (MT7986B die), 2.5G WAN |
+| MediaTek | MTK7986 FPGA | — | FPGA development platform |
+| MediaTek | MTK7986 FPGA (UBI) | SPI-NAND/UBI | FPGA development platform |
+
+---
+
+## MT7981 devices
+
+MT7981 is a dual-core Cortex-A53 SoC targeting AX3000-class routers. It integrates the Wi-Fi front-end on-die without requiring a separate radio chip.
+
+| Vendor | Model | Storage | Notes |
+|--------|-------|---------|-------|
+| Xiaomi | Mi Router AX3000T | SPI-NAND/UBI | |
+| Xiaomi | Mi Router AX3000T (stock layout) | SPI-NAND/UBI | For flashing from stock firmware |
+| Xiaomi | Mi Router AX3000T with AN8855 | SPI-NAND/UBI | AN8855 switch variant |
+| Xiaomi | Mi Router AX3000T with AN8855 (stock layout) | SPI-NAND/UBI | For flashing from stock firmware |
+| Xiaomi | Mi Router WR30U (112 MB UBI layout) | SPI-NAND/UBI | |
+| Xiaomi | Mi Router WR30U (stock layout) | SPI-NAND/UBI | For flashing from stock firmware |
+| CMCC | A10 | SPI-NAND/UBI | |
+| CMCC | RAX3000M NAND | SPI-NAND/UBI | |
+| CMCC | RAX3000M eMMC | eMMC | |
+| CMCC | XR30 NAND | SPI-NAND/UBI | |
+| CMCC | XR30 eMMC | eMMC | |
+| GL.iNet | GL-MT3000 | SPI-NAND/UBI | |
+| GL.iNet | GL-MT2500 | eMMC | |
+| GL.iNet | GL-X3000 | eMMC | |
+| GL.iNet | GL-XE3000 | eMMC | |
+| Ruijie | RG-X30E | SPI-NAND/UBI | |
+| Ruijie | RG-X30E (stock layout) | SPI-NAND/UBI | For flashing from stock firmware |
+| Ruijie | RG-X30E (firmware2 layout) | SPI-NAND/UBI | Alternative partition layout |
+| Ruijie | RG-X30E Pro | SPI-NAND/UBI | |
+| Ruijie | RG-X30E Pro (stock layout) | SPI-NAND/UBI | For flashing from stock firmware |
+| Ruijie | RG-X30E Pro (firmware2 layout) | SPI-NAND/UBI | Alternative partition layout |
+| JCG | Q30 | SPI-NAND/UBI | |
+| iKuai | Q3000 | SPI-NAND/UBI | |
+| H3C | NX30PRO | SPI-NAND/UBI | |
+| HONOR | FUR-602 | SPI-NAND/UBI | |
+| KONKA | KOMI A31 | SPI-NAND/UBI | |
+| Imou | LC-HX3001 | SPI-NAND/UBI | |
+| Nokia | EA0326GMP | SPI-NAND/UBI | |
+| ABT | ASR3000 | SPI-NAND/UBI | |
+| CETRON | CT3003 | SPI-NAND/UBI | |
+| Newland | NL-WR8103 | SPI-NAND/UBI | |
+| Newland | NL-WR9103 | SPI-NAND/UBI | |
+| NRADIO | WT9103 | SPI-NAND/UBI | |
+| NRADIO | WT9103 (512 MB flash) | SPI-NAND/UBI | Larger flash layout |
+| Routerich | AX3000 | SPI-NAND/UBI | |
+| Livinet | ZR-3020 | SPI-NAND/UBI | |
+| MediaTek | 360 T7 | SPI-NAND/UBI | 36 MB UBI layout |
+| MediaTek | 360 T7 (108 MB UBI) | SPI-NAND/UBI | Larger UBI layout |
+| MediaTek | CLT R30B1 | SPI-NAND/UBI | |
+| MediaTek | CLT R30B1 (112 MB UBI) | SPI-NAND/UBI | Larger UBI layout |
+| MediaTek | mt7981-spim-nor-rfb | SPI-NOR | Reference board |
+| MediaTek | mt7981-spim-nand-rfb | SPI-NAND/UBI | Reference board |
+| MediaTek | mt7981-spim-nand-2500wan-gmac2 | SPI-NAND/UBI | Reference board, 2.5G WAN |
+| MediaTek | mt7981-spim-nand-gsw | SPI-NAND/UBI | Reference board, GSW |
+| MediaTek | mt7981-snfi-nand-2500wan-p5 | SPI-NAND/UBI | Reference board, 2.5G WAN |
+| MediaTek | mt7981-emmc-rfb | eMMC | Reference board |
+| MediaTek | mt7981-sd-rfb | SD | Reference board |
+| MediaTek | mt7981-fpga-spim-nor | SPI-NOR | FPGA development platform |
+| MediaTek | mt7981-fpga-snfi-nand | SPI-NAND/UBI | FPGA development platform |
+| MediaTek | mt7981-fpga-spim-nand | SPI-NAND/UBI | FPGA development platform |
+| MediaTek | mt7981-fpga-emmc | eMMC | FPGA development platform |
+| MediaTek | mt7981-fpga-sd | SD | FPGA development platform |

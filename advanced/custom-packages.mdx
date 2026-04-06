@@ -1,0 +1,124 @@
+---
+title: "Custom Packages"
+description: "How to add, modify, or create packages in the ImmortalWrt MT798x build system."
+---
+
+The OpenWrt build system makes it straightforward to add your own packages alongside the existing MTK-specific packages in the tree.
+
+## Package directory structure
+
+Packages in this repository are organized under `package/`:
+
+```text
+package/
+├── base-files/      # Base filesystem and init scripts
+├── boot/            # Bootloader-related packages
+├── emortal/         # ImmortalWrt default settings, automount, autosamba
+├── firmware/        # Firmware blobs
+├── kernel/          # Kernel modules
+├── libs/            # Shared libraries
+├── mtk/
+│   ├── applications/  # MTK LuCI apps and userspace tools
+│   └── drivers/       # MTK kernel drivers (mt_wifi, warp, conninfra)
+├── network/         # Network configuration packages
+├── system/          # System utilities
+└── utils/           # General utilities
+```
+
+## Adding an existing package from feeds
+
+Most packages are available through feeds. After updating feeds, install the package and enable it in menuconfig:
+
+```bash
+./scripts/feeds install <package-name>
+make menuconfig   # find and enable your package under the right category
+```
+
+## Creating a new package
+
+Place your package in `package/<category>/<pkgname>/Makefile`. A minimal Makefile for a simple C program:
+
+```makefile package/utils/hello/Makefile
+include $(TOPDIR)/rules.mk
+
+PKG_NAME:=hello
+PKG_VERSION:=1.0
+PKG_RELEASE:=1
+
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
+PKG_SOURCE_URL:=https://example.com/releases/
+PKG_HASH:=<sha256sum>
+
+include $(INCLUDE_DIR)/package.mk
+
+define Package/hello
+  SECTION:=utils
+  CATEGORY:=Utilities
+  TITLE:=Hello World
+  DEPENDS:=
+endef
+
+define Package/hello/description
+  A simple hello world program.
+endef
+
+define Package/hello/install
+  $(INSTALL_DIR) $(1)/usr/bin
+  $(INSTALL_BIN) $(PKG_BUILD_DIR)/hello $(1)/usr/bin/
+endef
+
+$(eval $(call BuildPackage,hello))
+```
+
+After creating the Makefile, run `make menuconfig` to find and enable it, or build directly:
+
+```bash
+make package/hello/compile V=s
+make package/hello/install
+```
+
+## Adding packages from a local directory
+
+For rapid development without a tarball, use a `src-link` feed. Create a directory with your packages and add it to `feeds.conf`:
+
+```text feeds.conf
+src-link mypkgs /path/to/my/packages
+```
+
+Then:
+```bash
+./scripts/feeds update mypkgs
+./scripts/feeds install -a -p mypkgs
+```
+
+## Patching existing packages
+
+To apply a patch to a feed package, create a `patches/` directory inside the package folder:
+
+```text
+package/feeds/packages/curl/
+└── patches/
+    └── 001-fix-something.patch
+```
+
+Patches in this directory are automatically applied during `make package/curl/prepare`.
+
+## Building individual packages
+
+```bash
+# Build only (assumes source already downloaded)
+make package/<name>/compile V=s
+
+# Clean and rebuild
+make package/<name>/clean
+make package/<name>/compile V=s
+
+# Build and create .ipk
+make package/<name>/install
+```
+
+Output `.ipk` files are placed in `bin/packages/<arch>/`.
+
+<Tip>
+Use `make package/<name>/compile V=s 2>&1 | tee /tmp/build.log` to capture the full build output for debugging.
+</Tip>

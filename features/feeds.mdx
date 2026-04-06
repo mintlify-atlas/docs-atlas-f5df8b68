@@ -1,0 +1,91 @@
+---
+title: "Package Feeds"
+description: "How ImmortalWrt MT798x uses OpenWrt feeds to manage packages, and how to customize your feed configuration."
+---
+
+ImmortalWrt MT798x uses the standard OpenWrt feed system to pull in packages from multiple upstream repositories. Feeds are defined in `feeds.conf.default` and managed with `./scripts/feeds`.
+
+## Default feed configuration
+
+The file `feeds.conf.default` at the repository root defines the four default feeds:
+
+```text feeds.conf.default
+src-git-full packages https://github.com/immortalwrt/packages.git;openwrt-21.02
+src-git-full luci https://github.com/immortalwrt/luci.git;openwrt-21.02
+src-git-full routing https://github.com/openwrt/routing.git;openwrt-21.02
+src-git-full telephony https://github.com/openwrt/telephony.git;openwrt-21.02
+```
+
+| Feed | Repository | Contents |
+|------|-----------|---------|
+| `packages` | immortalwrt/packages (openwrt-21.02) | Core packages — editors, tools, libraries, services |
+| `luci` | immortalwrt/luci (openwrt-21.02) | LuCI web UI and all luci-app-* packages |
+| `routing` | openwrt/routing (openwrt-21.02) | Mesh routing: babeld, bird, batman-adv, olsr |
+| `telephony` | openwrt/telephony (openwrt-21.02) | VoIP: asterisk, freeswitch, kamailio |
+
+## Feed commands
+
+<Steps>
+  <Step title="Update all feeds">
+    Downloads the latest package index from all configured feed repositories:
+    ```bash
+    ./scripts/feeds update -a
+    ```
+    To update a single feed:
+    ```bash
+    ./scripts/feeds update packages
+    ```
+  </Step>
+  <Step title="Install all packages">
+    Creates symlinks in `package/feeds/` so packages become available in `make menuconfig`:
+    ```bash
+    ./scripts/feeds install -a
+    ```
+    To install a specific package:
+    ```bash
+    ./scripts/feeds install luci-app-openvpn
+    ```
+  </Step>
+  <Step title="Search for packages">
+    ```bash
+    ./scripts/feeds search <keyword>
+    ```
+    Example:
+    ```bash
+    ./scripts/feeds search wireguard
+    ```
+  </Step>
+  <Step title="List installed packages">
+    ```bash
+    ./scripts/feeds list
+    ```
+  </Step>
+</Steps>
+
+## Adding a custom feed
+
+To add a third-party feed, copy `feeds.conf.default` to `feeds.conf` (which takes precedence) and add your entry:
+
+```bash
+cp feeds.conf.default feeds.conf
+echo "src-git myfeed https://github.com/example/openwrt-packages.git" >> feeds.conf
+./scripts/feeds update myfeed
+./scripts/feeds install -a -p myfeed
+```
+
+Supported source types:
+
+| Type | Description |
+|------|-------------|
+| `src-git` | Git repository, shallow clone |
+| `src-git-full` | Git repository, full clone (supports branching) |
+| `src-link` | Local directory symlink |
+| `src-path` | Local directory path |
+
+<Tip>
+Use `feeds.conf` (not `feeds.conf.default`) for any local customizations. The `.gitignore` excludes `feeds.conf` so your changes won't interfere with upstream updates.
+</Tip>
+
+<Note>
+After any feed update, re-run `./scripts/feeds install -a` to ensure all new packages are symlinked into the build tree and visible in `make menuconfig`.
+</Note>

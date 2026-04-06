@@ -1,80 +1,139 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quick Start"
+description: "Clone the ImmortalWrt MT798x repository, pick a defconfig for your hardware, and build a firmware image."
 ---
 
-## Get started in three steps
-
-Get your documentation site running locally and make your first customization.
-
-### Step 1: Set up your local environment
-
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
-
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
-
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+<Warning>
+  Do everything as an unprivileged user. Do **not** run the build as root or with `sudo`. The build system will refuse to continue in several places if run as root.
+</Warning>
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  Ubuntu 20.04 LTS on an AMD64 host is the recommended build environment. You need at least 4 GB of RAM and 25 GB of free disk space, and an active internet connection to download sources. Building on macOS or non-AMD64 architectures is unsupported and may require additional workarounds.
 </Note>
+
+## Install dependencies
+
+Before cloning the repository, install the required build dependencies. On Ubuntu 20.04:
+
+```bash
+sudo apt update -y
+sudo apt full-upgrade -y
+sudo apt install -y ack antlr3 asciidoc autoconf automake autopoint binutils bison build-essential \
+  bzip2 ccache clang clangd cmake cpio curl device-tree-compiler ecj fastjar flex gawk gettext gcc-multilib \
+  g++-multilib git gperf haveged help2man intltool lib32gcc-s1 libc6-dev-i386 libelf-dev libglib2.0-dev \
+  libgmp3-dev libltdl-dev libmpc-dev libmpfr-dev libncurses5-dev libncursesw5 libncursesw5-dev libreadline-dev \
+  libssl-dev libtool lld lldb lrzsz mkisofs msmtp nano ninja-build p7zip p7zip-full patch pkgconf python2.7 \
+  python3 python3-pip python3-ply python3-docutils qemu-utils re2c rsync scons squashfs-tools subversion swig \
+  texinfo uglifyjs upx-ucl unzip vim wget xmlto xxd zlib1g-dev
+```
+
+Alternatively, use the ImmortalWrt bootstrap script:
+
+```bash
+sudo bash -c 'bash <(curl -sL https://build-scripts.immortalwrt.eu.org/init_build_environment.sh)'
+```
+
+## Build steps
+
+<Steps>
+  <Step title="Clone the repository">
+    Clone the source tree with a shallow clone to save time and disk space.
+
+    ```bash
+    git clone --depth=1 https://github.com/hanwckf/immortalwrt-mt798x.git
+    cd immortalwrt-mt798x
+    ```
+  </Step>
+
+  <Step title="Update and install feeds">
+    Download the latest package definitions from all configured feeds, then create symlinks into `package/feeds/`.
+
+    ```bash
+    ./scripts/feeds update -a
+    ./scripts/feeds install -a
+    ```
+  </Step>
+
+  <Step title="Copy a defconfig">
+    Copy one of the five provided defconfigs to `.config` in the project root directory. Choose the file that matches your hardware class.
+
+    <Tabs>
+      <Tab title="MT7981">
+        Use this defconfig for MT7981-based routers (AX3000 class). It enables targets for devices such as Xiaomi AX3000T, CMCC RAX3000M, GL.iNet GL-MT3000, and many others.
+
+        ```bash
+        cp -f defconfig/mt7981-ax3000.config .config
+        ```
+      </Tab>
+      <Tab title="MT7986 (AX6000)">
+        Use this defconfig for MT7986-based AX6000-class routers such as the Xiaomi Redmi Router AX6000, GL.iNet GL-MT6000, Ruijie RG-X60 Pro, and TP-Link TL-XDR6086/6088.
+
+        ```bash
+        cp -f defconfig/mt7986-ax6000.config .config
+        ```
+      </Tab>
+      <Tab title="MT7986 (AX6000, 256 MB)">
+        Use this defconfig for MT7986-based AX6000-class routers with only 256 MB of RAM. Enables the memory-shrink options. Targets the Netcore N60.
+
+        ```bash
+        cp -f defconfig/mt7986-ax6000-256m.config .config
+        ```
+      </Tab>
+      <Tab title="MT7986 (AX4200)">
+        Use this defconfig for MT7986-based AX4200-class routers. Targets the Banana Pi R3MINI (NAND and eMMC variants).
+
+        ```bash
+        cp -f defconfig/mt7986-ax4200.config .config
+        ```
+      </Tab>
+      <Tab title="MT7986 (AX7800)">
+        Use this defconfig for MT7986-based AX7800-class tri-band routers. Enables the MT7916 secondary radio. Targets the Zyxel EX5700.
+
+        ```bash
+        cp -f defconfig/mt7986-ax7800.config .config
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+
+  <Step title="Customize the configuration (optional)">
+    Run `make menuconfig` to open the interactive configuration menu. Here you can change the target devices, add or remove packages, or adjust kernel options.
+
+    ```bash
+    make menuconfig
+    ```
+
+    If you only want to build for a specific device, navigate to **Target Devices** and deselect all devices except the one you need. This significantly reduces build time.
+  </Step>
+
+  <Step title="Build the firmware">
+    Start the build. Using all available CPU cores via `$(nproc)` is recommended. The build will automatically download all required source archives, compile the cross-compilation toolchain, and then build the kernel and all selected packages.
+
+    ```bash
+    make -j$(nproc)
+    ```
+
+    For a single-threaded build (easier to read error output), use:
+
+    ```bash
+    make -j1 V=s
+    ```
+  </Step>
+</Steps>
+
+## Build output
+
+After a successful build, firmware images are written to the `bin/targets/` directory. The output path depends on your selected SoC:
+
+| SoC | Output directory |
+|-----|-----------------|
+| MT7986 | `bin/targets/mediatek/mt7986/` |
+| MT7981 | `bin/targets/mediatek/mt7981/` |
+
+Each device produces a `sysupgrade.bin` (used for flashing from within an existing OpenWrt/ImmortalWrt installation) and, for NAND/UBI devices, a `factory.bin` (used for initial flashing from stock firmware).
+
+## Additional notes
+
+- **Path requirements** — The full path to the build directory must not contain spaces or non-ASCII characters.
+- **WSL users** — If you are building inside Windows Subsystem for Linux, remove Windows directories from `PATH` before building. See the [OpenWrt WSL documentation](https://openwrt.org/docs/guide-developer/build-system/wsl).
+- **Incremental builds** — After an initial build, subsequent runs with `make -j$(nproc)` will only rebuild changed components.

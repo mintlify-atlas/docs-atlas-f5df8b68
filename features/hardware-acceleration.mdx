@@ -1,0 +1,59 @@
+---
+title: "Hardware Acceleration"
+description: "WARP (WED) hardware flow offloading and MTK HNAT deliver multi-gigabit NAT throughput on MT7981 and MT7986 routers."
+---
+
+ImmortalWrt MT798x includes two complementary hardware acceleration subsystems that dramatically increase routing throughput compared to pure software forwarding.
+
+## MTK HNAT
+
+`kmod-mediatek_hnat` is the MediaTek Hardware NAT driver. It offloads NAT/routing lookups from the CPU to dedicated hardware in the SoC's Ethernet controller.
+
+- Enabled automatically when you select a mediatek target
+- Required dependency for the WARP driver (`kmod-warp` depends on `kmod-mediatek_hnat`)
+- Managed via the `luci-app-turboacc-mtk` LuCI application
+
+## WARP / WED flow offload
+
+The `warp` package (`kmod-warp`) implements the Wireless Ethernet Dispatch (WED) subsystem. WED creates a hardware data path between the Wi-Fi driver and the Ethernet controller, bypassing the CPU for forwarding decisions.
+
+```
+Wi-Fi radio ─── WED hardware path ─── Ethernet
+                      ↑
+               CPU only for
+               control plane
+```
+
+**Key config symbols:**
+
+| Symbol | Purpose |
+|--------|---------|
+| `CONFIG_WARP_CHIPSET` | Target chipset: `mt7981` or `mt7986` |
+| `CONFIG_WED_HW_RRO_SUPPORT` | Hardware RX Reorder Offload |
+| `CONFIG_WARP_WO_EMBEDDED_LOAD` | Load WO CPU firmware from `/lib/firmware/` |
+| `CONFIG_MTK_MEMORY_SHRINK` | Reduce WED memory usage (256 MB boards) |
+
+The WO (Wireless Offload) CPU firmware is installed to `/lib/firmware/`:
+- MT7981: `7981*WOCPU*_RAM_CODE_release.bin`
+- MT7986: `7986*WOCPU*_RAM_CODE_release.bin`
+
+## luci-app-turboacc-mtk
+
+`luci-app-turboacc-mtk` is the LuCI interface for controlling hardware acceleration settings. It is found under **Network → Turbo ACC** in the LuCI web UI.
+
+- Enables/disables MTK HNAT
+- Controls flow offload settings
+- Depends on `kmod-tcp-bbr` for BBR congestion control
+- Conflicts with the upstream `luci-app-turboacc` (they cannot be installed together)
+
+<Note>
+Hardware acceleration is enabled by default in all defconfig profiles. Disabling it will reduce routing throughput significantly on multi-gigabit links.
+</Note>
+
+## Fast NAT
+
+`CONFIG_MTK_FAST_NAT_SUPPORT=y` enables an additional fast path in the MTK network stack for accelerated NAT forwarding. This is distinct from HNAT and provides further optimization for common routing workloads.
+
+<Tip>
+If you are experiencing connection issues with specific applications (e.g. some VPN clients), try disabling flow offload in **Network → Turbo ACC** to fall back to software forwarding for those flows.
+</Tip>

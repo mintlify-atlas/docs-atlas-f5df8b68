@@ -1,0 +1,119 @@
+---
+title: "Flashing Firmware"
+description: "How to flash ImmortalWrt MT798x firmware onto your router using LuCI, SSH sysupgrade, or TFTP recovery."
+---
+
+After building your firmware (or downloading a pre-built image), use one of these methods to flash it onto your device.
+
+## Choose the right image
+
+| Image file | When to use |
+|------------|-------------|
+| `sysupgrade.bin` | Upgrading from existing OpenWrt or ImmortalWrt installation |
+| `factory.bin` | First-time flash on SPI-NAND/UBI devices coming from stock firmware |
+
+<Warning>
+Always verify the image filename matches your exact device model. Flashing a wrong image can brick your router. The output directory is `bin/targets/mediatek/mt7986/` or `bin/targets/mediatek/mt7981/`.
+</Warning>
+
+## Flashing methods
+
+<Tabs>
+  <Tab title="LuCI Web UI">
+    The easiest method if you already have OpenWrt or ImmortalWrt running.
+
+    <Steps>
+      <Step title="Open LuCI">
+        Navigate to **http://192.168.1.1** in your browser and log in as `root`.
+      </Step>
+      <Step title="Go to Flash Firmware">
+        Click **System → Backup / Flash Firmware**, then scroll to the **Flash new firmware image** section.
+      </Step>
+      <Step title="Upload the image">
+        Click **Choose File**, select your `sysupgrade.bin`, then click **Flash image**.
+      </Step>
+      <Step title="Confirm flash">
+        Review the checksum and click **Proceed** to start flashing. The router will reboot automatically.
+      </Step>
+      <Step title="Wait for reboot">
+        Wait 2–3 minutes. The router will be available at **http://192.168.1.1** with username `root` and no password.
+      </Step>
+    </Steps>
+
+    <Note>
+      Uncheck **Keep settings** if you want a clean install or are switching between major versions.
+    </Note>
+  </Tab>
+
+  <Tab title="SSH + sysupgrade">
+    Use this method when you have SSH access to the router.
+
+    <Steps>
+      <Step title="Copy the image to the router">
+        ```bash
+        scp bin/targets/mediatek/mt7986/immortalwrt-mediatek-mt7986-<device>-sysupgrade.bin root@192.168.1.1:/tmp/
+        ```
+      </Step>
+      <Step title="SSH into the router">
+        ```bash
+        ssh root@192.168.1.1
+        ```
+      </Step>
+      <Step title="Run sysupgrade">
+        ```bash
+        sysupgrade -v /tmp/immortalwrt-mediatek-mt7986-<device>-sysupgrade.bin
+        ```
+        Add `-n` to skip preserving config files (recommended for major version upgrades):
+        ```bash
+        sysupgrade -n -v /tmp/immortalwrt-mediatek-mt7986-<device>-sysupgrade.bin
+        ```
+      </Step>
+      <Step title="Wait for reboot">
+        The router will reboot. SSH will drop. Wait 2–3 minutes before reconnecting.
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="TFTP Recovery">
+    Use TFTP for initial flash from stock firmware on devices that support it, or to recover a bricked device.
+
+    <Steps>
+      <Step title="Set up a TFTP server">
+        Install a TFTP server on your computer (e.g. `tftpd-hpa` on Linux or Tftpd64 on Windows). Set the root directory to where your firmware image is located.
+
+        ```bash
+        sudo apt install tftpd-hpa
+        sudo systemctl start tftpd-hpa
+        ```
+      </Step>
+      <Step title="Configure your computer's IP">
+        Set your computer's IP address to `192.168.1.2` (or the IP expected by your router's bootloader — check your device's wiki page).
+      </Step>
+      <Step title="Rename the firmware file">
+        Many devices require a specific filename. Check the device-specific notes; common names are `firmware.bin` or a model-specific name like `xiaomi_redmi-router-ax6000-initramfs-kernel.bin`.
+      </Step>
+      <Step title="Enter TFTP recovery mode">
+        Hold the reset button while powering on the router, or follow the device-specific procedure to enter recovery/bootloader mode.
+      </Step>
+      <Step title="Wait for transfer">
+        The router will request the file via TFTP. Your server logs will show the transfer. After flashing, the router reboots.
+      </Step>
+    </Steps>
+
+    <Info>
+      TFTP recovery procedures vary by device. Refer to the OpenWrt wiki page for your specific model for exact button combinations and file naming requirements.
+    </Info>
+  </Tab>
+</Tabs>
+
+## After flashing
+
+Once the router reboots:
+
+- **URL**: http://192.168.1.1 or http://immortalwrt.lan
+- **Username**: `root`
+- **Password**: *(none — press Enter)*
+
+<Tip>
+Take a backup of your working configuration via **System → Backup / Flash Firmware → Download backup** before flashing any update.
+</Tip>

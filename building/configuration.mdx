@@ -1,0 +1,142 @@
+---
+title: "Build Configuration"
+description: "Use make menuconfig to select the target SoC, device profiles, and packages before compiling."
+---
+
+## Overview
+
+The OpenWrt build system uses a Kconfig-based configuration file (`.config`) to control every aspect of the build: which SoC family to target, which device profiles to include, which packages to compile, and which kernel options to enable.
+
+The recommended workflow is to start from one of the five provided defconfigs in the `defconfig/` directory, then refine the configuration with `make menuconfig`.
+
+<Note>
+  Run all configuration commands from the repository root directory as an unprivileged user. Make sure feeds are installed before running `make menuconfig` — otherwise the package list will be incomplete.
+</Note>
+
+## Configuration workflow
+
+<Steps>
+  <Step title="Copy a defconfig">
+    Start from the defconfig that matches your target hardware class. This pre-populates `.config` with the correct SoC selection and a tested set of options.
+
+    ```bash
+    # MT7981-based routers (AX3000 class)
+    cp -f defconfig/mt7981-ax3000.config .config
+
+    # MT7986-based routers (AX6000 class)
+    cp -f defconfig/mt7986-ax6000.config .config
+
+    # MT7986-based routers with 256 MB RAM
+    cp -f defconfig/mt7986-ax6000-256m.config .config
+
+    # MT7986-based AX4200 routers
+    cp -f defconfig/mt7986-ax4200.config .config
+
+    # MT7986-based AX7800 tri-band routers
+    cp -f defconfig/mt7986-ax7800.config .config
+    ```
+
+    See [Default Configurations](/building/defconfig) for a full description of each file.
+  </Step>
+
+  <Step title="Open the configuration menu">
+    Launch the interactive ncurses menu:
+
+    ```bash
+    make menuconfig
+    ```
+
+    Use the arrow keys to navigate, `Space` to toggle options, `Y` to include, `N` to exclude, and `M` to build as a module. Press `/` to search for a symbol by name.
+  </Step>
+
+  <Step title="Select the target system and subtarget">
+    Navigate to **Target System** and select **MediaTek ARM**. Then set **Subtarget**:
+
+    - `mt7981` — for MT7981 SoC devices
+    - `mt7986` — for MT7986 SoC devices
+
+    These correspond to the `CONFIG_TARGET_mediatek` and `CONFIG_TARGET_mediatek_mt7981` / `CONFIG_TARGET_mediatek_mt7986` options in `.config`.
+
+    ```text
+    CONFIG_TARGET_mediatek=y
+    CONFIG_TARGET_mediatek_mt7981=y   # for MT7981
+    # or
+    CONFIG_TARGET_mediatek_mt7986=y   # for MT7986
+    ```
+  </Step>
+
+  <Step title="Select target devices">
+    Navigate to **Target Profile** (or **Target Devices** when multi-profile is enabled). Enable only the device profiles you need to build. Enabling fewer devices reduces build time and output size.
+
+    Each device profile adds a `CONFIG_TARGET_DEVICE_mediatek_<subtarget>_DEVICE_<vendor>_<model>=y` line to `.config`.
+
+    <Tip>
+      All provided defconfigs use `CONFIG_TARGET_MULTI_PROFILE=y`, which allows a single build to produce images for multiple devices simultaneously.
+    </Tip>
+  </Step>
+
+  <Step title="Add or remove packages">
+    Navigate to **LuCI**, **Network**, **Kernel modules**, or other categories to add or remove packages. Packages marked `[*]` are compiled into the firmware image; packages marked `[M]` are built as separate installable `.ipk` files.
+
+    Key MTK-specific packages enabled by all defconfigs include:
+
+    | Package | Purpose |
+    |---------|---------|
+    | `kmod-mt_wifi` | MTK Wi-Fi kernel driver |
+    | `kmod-mediatek_hnat` | MediaTek hardware NAT acceleration |
+    | `kmod-warp` | WARPv2 offload engine |
+    | `kmod-conninfra` | MTK connectivity infrastructure bus driver |
+    | `mtwifi-cfg` | MTK Wi-Fi configuration daemon |
+    | `luci-app-mtwifi-cfg` | LuCI interface for Wi-Fi configuration |
+    | `luci-app-turboacc-mtk` | LuCI interface for hardware acceleration |
+  </Step>
+
+  <Step title="Save and minimize the configuration">
+    After making changes, save and exit the menu. Then run `make defconfig` to expand the configuration with all implied defaults and remove any redundant options:
+
+    ```bash
+    make defconfig
+    ```
+
+    To produce a minimal diff that captures only the options you explicitly changed relative to the build system defaults, use the `diffconfig.sh` script:
+
+    ```bash
+    ./scripts/diffconfig.sh > my-changes.config
+    ```
+
+    This output is useful for source control or sharing a configuration without the thousands of auto-generated default lines.
+  </Step>
+</Steps>
+
+## Key CONFIG options
+
+The following `CONFIG_` symbols appear in the provided defconfigs and control MT798x-specific functionality:
+
+| Symbol | Value | Purpose |
+|--------|-------|---------|
+| `CONFIG_MTK_FAST_NAT_SUPPORT` | `y` | Enable MediaTek hardware fast NAT |
+| `CONFIG_MTK_DOT11_HE_AX` | `y` | Wi-Fi 6 (802.11ax / HE) support |
+| `CONFIG_MTK_DOT11_VHT_AC` | `y` | Wi-Fi 5 (802.11ac / VHT) support |
+| `CONFIG_MTK_DOT11_N_SUPPORT` | `y` | Wi-Fi 4 (802.11n / HT) support |
+| `CONFIG_MTK_WPA3_SUPPORT` | `y` | WPA3 authentication support |
+| `CONFIG_MTK_DOT11W_PMF_SUPPORT` | `y` | Protected Management Frames (802.11w) |
+| `CONFIG_MTK_DOT11R_FT_SUPPORT` | `y` | Fast BSS Transition (802.11r) |
+| `CONFIG_MTK_DOT11K_RRM_SUPPORT` | `y` | Radio Resource Management (802.11k) |
+| `CONFIG_MTK_TXBF_SUPPORT` | `y` | Transmit beamforming |
+| `CONFIG_MTK_MUMIMO_SUPPORT` | `y` | Multi-user MIMO |
+| `CONFIG_MTK_DBDC_MODE` | `y` | Dual-band dual-concurrent mode |
+| `CONFIG_MTK_WARP_V2` | `y` | WARPv2 hardware offload engine |
+| `CONFIG_MTK_MEMORY_SHRINK` | `y` | Reduced memory footprint (256 MB configs only) |
+| `CONFIG_TARGET_PER_DEVICE_ROOTFS` | `y` | Build separate rootfs per device profile |
+| `CONFIG_MTK_WIFI_SKU_TYPE` | `"AX6000"` / `"AX7800"` / `"AX4200"` | Wi-Fi SKU class (MT7986 configs) |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Default configurations" icon="file-code" href="/building/defconfig">
+    Compare the five provided defconfigs and understand which one matches your hardware.
+  </Card>
+  <Card title="Compiling firmware" icon="hammer" href="/building/compiling">
+    Start the build and locate the output images.
+  </Card>
+</CardGroup>

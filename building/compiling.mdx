@@ -1,0 +1,134 @@
+---
+title: "Compiling Firmware"
+description: "Run the build, understand make targets, and locate the output firmware images."
+---
+
+## Full build
+
+Once `.config` is in place and feeds are installed, start the build:
+
+```bash
+make -j$(nproc)
+```
+
+This single command:
+
+1. Downloads all required source archives to `dl/`
+2. Builds the cross-compilation toolchain
+3. Compiles the Linux kernel and all selected packages
+4. Assembles the firmware images for every enabled device profile
+
+<Note>
+  The first full build can take 1–3 hours depending on your hardware and internet speed. Subsequent builds are much faster because the toolchain and unchanged packages are cached.
+</Note>
+
+## Make targets reference
+
+| Target | Description |
+|--------|-------------|
+| `make -j$(nproc)` | Full parallel build using all CPU cores |
+| `make -j1 V=s` | Single-threaded verbose build — use this when debugging errors |
+| `make download` | Pre-download all source archives without building |
+| `make clean` | Remove build artifacts but keep the toolchain and downloaded sources |
+| `make dirclean` | Remove everything except downloaded sources (`dl/`) |
+| `make distclean` | Full reset — removes all build output including downloaded sources |
+| `make menuconfig` | Open the interactive configuration menu |
+| `make defconfig` | Expand `.config` with implied defaults |
+| `make package/<name>/compile V=s` | Build a single package |
+| `make package/<name>/install` | Install a single package into the staging area |
+| `make target/linux/compile V=s` | Build only the kernel |
+| `make target/linux/install` | Install the kernel into the image staging area |
+
+## Building a single package
+
+To rebuild one package without running a full build:
+
+```bash
+make package/luci-app-mtwifi-cfg/compile V=s
+```
+
+Replace `luci-app-mtwifi-cfg` with the package directory name as it appears under `package/` or `package/feeds/`. The `V=s` flag prints each command as it runs, making it easier to identify failures.
+
+## Building only the kernel
+
+```bash
+make target/linux/compile V=s
+```
+
+## Verbose output for debugging
+
+When the parallel build fails, the error is often hidden by concurrent output from other jobs. Reproduce the failure with a single-threaded verbose build:
+
+```bash
+make -j1 V=s
+```
+
+This prints every shell command executed, including compiler invocations and linker calls, so you can see exactly which step failed and why.
+
+## Pre-downloading sources
+
+You can fetch all source archives before starting the compile step. This is useful when you want to verify that all sources are available or when building on a machine with intermittent internet access:
+
+```bash
+make download
+```
+
+## Cleaning the build tree
+
+| Command | What it removes |
+|---------|----------------|
+| `make clean` | Compiled objects and images; preserves toolchain and `dl/` |
+| `make dirclean` | Everything in `build_dir/` and `staging_dir/`; preserves `dl/` |
+| `make distclean` | All build output including `dl/` and `.config` |
+
+<Warning>
+  `make distclean` resets the repository to a near-pristine state, removing your `.config` file and all downloaded source archives. Back up your `.config` before running it.
+</Warning>
+
+## Build output
+
+Firmware images are written to the `bin/targets/` directory after a successful build.
+
+| SoC | Output directory |
+|-----|-----------------|
+| MT7986 | `bin/targets/mediatek/mt7986/` |
+| MT7981 | `bin/targets/mediatek/mt7981/` |
+
+Each device produces one or more of these image types:
+
+| File suffix | When to use |
+|-------------|-------------|
+| `*-sysupgrade.bin` | Flash from within an existing OpenWrt/ImmortalWrt installation via LuCI or `sysupgrade` |
+| `*-factory.bin` | Flash from the device's stock firmware (NAND/UBI devices) |
+
+## Build tips
+
+### Use ccache
+
+`ccache` is listed as a dependency and is enabled by the build system automatically when installed. It caches compiler outputs so that rebuilding after small changes is significantly faster. You can verify it is active by checking `which ccache`.
+
+### Parallel jobs
+
+`$(nproc)` passes the number of available logical CPU cores to `make`. You can cap the number of jobs if memory is limited:
+
+```bash
+# Use 4 parallel jobs instead of all available cores
+make -j4
+```
+
+As a rough guide, each parallel job needs approximately 1–2 GB of RAM during the link phase.
+
+### Incremental builds
+
+After the initial build, running `make -j$(nproc)` again only recompiles files that have changed. Avoid running `make clean` between builds unless you suspect stale object files are causing issues.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Default configurations" icon="file-code" href="/building/defconfig">
+    Review the five provided defconfigs to understand which devices each one targets.
+  </Card>
+  <Card title="Build configuration" icon="sliders" href="/building/configuration">
+    Customize the package selection and kernel options before building.
+  </Card>
+</CardGroup>

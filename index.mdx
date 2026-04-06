@@ -1,97 +1,79 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "ImmortalWrt MT798x"
+description: "Custom ImmortalWrt firmware for MediaTek MT7981 and MT7986 routers — optimized Wi-Fi 6 drivers, hardware acceleration, and support for 40+ devices."
 ---
 
-## Setting up
+ImmortalWrt MT798x is a specialized OpenWrt-based firmware build system targeting MediaTek MT798x SoCs. It ships with upstream MediaTek Wi-Fi drivers, hardware flow offload, and pre-built configuration profiles for popular consumer routers from Xiaomi, CMCC, GL.iNet, Banana Pi, and more.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Clone the repo, pick a defconfig, and build your first firmware image.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Supported Devices" icon="router" href="/supported-devices">
+    Browse the full list of MT7981 and MT7986 router models.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Build Requirements" icon="wrench" href="/building/requirements">
+    System dependencies, disk space, and host OS requirements.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="MTK Features" icon="microchip" href="/features/wifi-driver">
+    Wi-Fi 6 driver, hardware NAT, and MTK-specific LuCI apps.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What's included
 
-Everything you need to create world-class documentation.
+ImmortalWrt MT798x extends the standard ImmortalWrt 21.02 release with MediaTek-specific additions:
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+- **MT7981 and MT7986 targets** — kernel 5.4 with full device tree support
+- **MediaTek Wi-Fi driver** (`mt_wifi`) — Wi-Fi 6 / 802.11ax with DBDC, MU-MIMO, and OFDMA
+- **WARP hardware offload** — WED-based flow offloading for multi-gigabit NAT throughput
+- **MTK LuCI applications** — `luci-app-mtk`, `luci-app-mtwifi-cfg`, `luci-app-turboacc-mtk`
+- **Ready-to-use defconfigs** — pre-tuned `.config` files for AX3000, AX4200, AX6000, AX7800
 
-## Need inspiration?
+## Get started
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Install build dependencies">
+    Set up a Ubuntu 20.04 LTS host with the required toolchain packages. See [Build Requirements](/building/requirements) for the full dependency list.
+  </Step>
+  <Step title="Clone and update feeds">
+    ```bash
+    git clone --depth=1 https://github.com/hanwckf/immortalwrt-mt798x.git
+    cd immortalwrt-mt798x
+    ./scripts/feeds update -a
+    ./scripts/feeds install -a
+    ```
+  </Step>
+  <Step title="Select a defconfig">
+    Copy the configuration file that matches your device's SoC and flash memory size:
+    ```bash
+    # MT7981 (AX3000)
+    cp -f defconfig/mt7981-ax3000.config .config
+
+    # MT7986 (AX6000)
+    cp -f defconfig/mt7986-ax6000.config .config
+    ```
+  </Step>
+  <Step title="Build the firmware">
+    ```bash
+    make menuconfig   # optional: customize packages
+    make -j$(nproc)   # compile everything
+    ```
+    Output images are written to `bin/targets/mediatek/`.
+  </Step>
+</Steps>
+
+<Note>
+  Default login after flashing: **http://192.168.1.1** or **http://immortalwrt.lan** — username `root`, no password.
+</Note>
+
+## Device families
+
+<CardGroup cols={2}>
+  <Card title="MT7986 — AX6000 / AX7800" icon="wifi" href="/devices/mt7986-ax6000">
+    High-performance dual-band Wi-Fi 6 routers. Includes Xiaomi Redmi AX6000, GL-MT6000, TP-Link TL-XDR6086, Banana Pi R3MINI and more.
+  </Card>
+  <Card title="MT7981 — AX3000" icon="signal" href="/devices/mt7981-ax3000">
+    Mid-range Wi-Fi 6 routers. Includes Xiaomi AX3000T, CMCC RAX3000M, GL-MT3000, JCG Q30 and more.
+  </Card>
+</CardGroup>

@@ -1,0 +1,60 @@
+---
+title: "MediaTek Wi-Fi Driver"
+description: "The mt_wifi kernel driver provides Wi-Fi 6 (802.11ax) support for MT7981 and MT7986 SoCs with DBDC, MU-MIMO, OFDMA, and more."
+---
+
+ImmortalWrt MT798x ships the upstream MediaTek proprietary Wi-Fi driver (`mt_wifi`) as a kernel module. This driver powers both radios on MT7981 and MT7986 SoCs, delivering full Wi-Fi 6 capability.
+
+## Driver versions
+
+Two driver releases are available, selectable via `make menuconfig`:
+
+| Version | Source archive | Chipset support |
+|---------|---------------|-----------------|
+| 7.6.6.1 (legacy) | `mt79xx_20220907-8b55f5.tar.xz` | MT7981, MT7986 |
+| 7.6.7.3 (current) | `mt79xx_20250408-705eb4.tar.xz` | MT7981, MT7986 |
+
+The version is selected by `CONFIG_MTK_MT_WIFI_DRIVER_VERSION_7661`. Leave it unset to use the current 7.6.7.3 driver.
+
+## Wi-Fi capabilities
+
+The `mt_wifi` driver enables the following 802.11 features:
+
+| Feature | Config symbol |
+|---------|--------------|
+| 802.11n (Wi-Fi 4) | `CONFIG_MTK_DOT11_N_SUPPORT` |
+| 802.11ac (Wi-Fi 5 / VHT) | `CONFIG_MTK_DOT11_VHT_AC` |
+| 802.11ax (Wi-Fi 6 / HE) | `CONFIG_MTK_DOT11_HE_AX` |
+| DBDC (dual-band concurrent) | `CONFIG_MTK_DBDC_MODE` |
+| MU-MIMO / OFDMA (MURU) | `CONFIG_MTK_CFG_SUPPORT_FALCON_MURU` |
+| Spatial Reuse (BSS Coloring) | `CONFIG_MTK_CFG_SUPPORT_FALCON_SR` |
+| 802.11k (RRM) | `CONFIG_MTK_DOT11K_RRM_SUPPORT` |
+| 802.11r (Fast Roaming) | `CONFIG_MTK_DOT11R_FT_SUPPORT` |
+| 802.11w (PMF) | `CONFIG_MTK_DOT11W_PMF_SUPPORT` |
+| WPA3 / OWE | `CONFIG_MTK_OWE_SUPPORT`, `CONFIG_MTK_WPA3_SUPPORT` |
+| Multi-BSS (MBSS) | `CONFIG_MTK_MBSS_SUPPORT` |
+| AP Client (APCLI) | `CONFIG_MTK_APCLI_SUPPORT` |
+| WPS | `CONFIG_MTK_CON_WPS_SUPPORT` |
+| Background scan | `CONFIG_MTK_BACKGROUND_SCAN_SUPPORT` |
+| Air Monitor | `CONFIG_MTK_AIR_MONITOR` |
+| IGMP snooping | `CONFIG_MTK_IGMP_SNOOP_SUPPORT` |
+| 256-QAM on 2.4 GHz | `CONFIG_MTK_G_BAND_256QAM_SUPPORT` |
+
+## EEPROM source
+
+Calibration data (EEPROM) can be loaded from flash or eFuse:
+
+- `CONFIG_MTK_FIRST_IF_EEPROM_FLASH=y` — load from flash partition (most consumer routers)
+- `CONFIG_MTK_FIRST_IF_EEPROM_EFUSE=y` — load from eFuse (some reference boards)
+
+## Build dependency
+
+`mt_wifi` depends on the `warp` driver package at build time (`PKG_BUILD_DEPENDS:=warp`). Both are built automatically when you select a supported target.
+
+<Note>
+The `mt_wifi` module is loaded automatically at boot on all supported devices. You do not need to load it manually.
+</Note>
+
+<Card title="Hardware Acceleration" icon="bolt" href="/features/hardware-acceleration">
+  Learn how WARP/WED flow offloading works alongside the Wi-Fi driver.
+</Card>

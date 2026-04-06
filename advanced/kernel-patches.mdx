@@ -1,0 +1,87 @@
+---
+title: "Kernel Patches"
+description: "Overview of the Linux 5.4 kernel patches applied in ImmortalWrt MT798x for MediaTek MT7981/MT7986 SoC support."
+---
+
+ImmortalWrt MT798x applies over 100 patches to the Linux 5.4 kernel to support MediaTek MT798x hardware. Patches are located in `target/linux/mediatek/patches-5.4/` and are automatically applied during the build.
+
+## Patch categories
+
+Patches are numbered by category prefix:
+
+| Prefix range | Category |
+|-------------|---------|
+| 0001–0100 | Clock, CPU frequency, and switch drivers |
+| 0100–0200 | HNAT, Wi-Fi utility, TRNG |
+| 0301–0700 | MTD (NAND/NOR), SPI, crypto (EIP97/EIP197), network PHY |
+| 0800–0960 | SD/eMMC, I2C, PWM, watchdog, PCIe |
+| 1001–1100 | HNAT improvements, PCIe fixes |
+| 400–500 | MTD NAND driver, pinctrl for MT7981/MT7986 |
+| 730–755 | Ethernet DSA, PHY drivers (MT7531, GPY211, AN8855, AQR113C, 2.5G) |
+| 8000–8010 | USB PHY, eFuse, XPCS, PCIe lane support |
+| 9000–9020 | xHCI, SPI calibration, spinand calibration |
+| 9999 | Miscellaneous fixes |
+
+## Notable patches
+
+### HNAT (Hardware NAT)
+- `0100-hwnat_Kconfig_Makefile.patch` — adds HNAT to kernel Kconfig/Makefile
+- `1001-mtkhnat-ipv6-fix-pskb-expand-head-limitation.patch` — IPv6 HNAT fix
+- `1002-mtkhnat-add-support-for-virtual-interface-acceleration.patch` — HNAT on virtual interfaces
+- `1004-mtkhnat-set-alg-for-pptp-l2tp-gre-tunnel.patch` — tunnel ALG support
+
+### PHY drivers
+- `740-add-gpy211-phy-support.patch` — MaxLinear GPY211 2.5G PHY
+- `743-add-mediatek-ge-gphy-support.patch` — MediaTek Gigabit Ethernet PHY
+- `746-add-mediatek-2p5ge-phy-support.patch` — MediaTek 2.5G PHY
+- `747-net-phy-aquantia-add-AQR113C.patch` — Aquantia AQR113C 10G PHY
+- `999-2739-drivers_net_phy_add_an8855_gsw.patch` — Airoha AN8855 switch PHY (used in some Xiaomi AX3000T variants)
+
+### DSA (Distributed Switch Architecture)
+- `0603-net-dsa-mt7530-Extend-device-data-ready-for-adding-a.patch`
+- `0604-net-dsa-mt7530-Add-the-support-of-MT7531-switch.patch`
+- `748-add-netlink-support-for-dsa.patch`
+- `738-mt7531-gsw-internal_phy_calibration.patch`
+
+### SPI and NAND
+- `400-mtd-add-mtk-snand-driver.patch` — MediaTek SPI-NAND driver
+- `0306-spi-spi-mem-MediaTek-Add-SPI-NAND-Flash-interface-dr.patch`
+- `9017-drivers-mtd-spinand-Add-calibration-support-for-spinand.patch`
+
+### Clock and pinctrl
+- `0001-clk-mtk-add-mt7986-support.patch` — MT7986 clock driver
+- `0002-clk-mtk-add-mt7981-support.patch` — MT7981 clock driver
+- `401-pinctrl-add-mt7986-driver.patch` — MT7986 pinctrl
+- `402-pinctrl-add-mt7981-driver.patch` — MT7981 pinctrl
+
+## Modifying patches
+
+<Warning>
+Modifying kernel patches requires rebuilding the kernel. Incorrect patches can prevent the kernel from booting.
+</Warning>
+
+To refresh a patch after modifying kernel sources:
+
+<Steps>
+  <Step title="Prepare the kernel source">
+    ```bash
+    make target/linux/prepare
+    ```
+  </Step>
+  <Step title="Edit the source in the build directory">
+    ```bash
+    # kernel sources are unpacked at:
+    cd build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_mt7986/linux-5.4*/
+    ```
+  </Step>
+  <Step title="Regenerate a patch">
+    ```bash
+    # from the repo root:
+    make target/linux/update QUILT=1
+    ```
+  </Step>
+</Steps>
+
+<Info>
+New patches should follow the naming convention: `<number>-<brief-description>.patch`, placed in `target/linux/mediatek/patches-5.4/`.
+</Info>

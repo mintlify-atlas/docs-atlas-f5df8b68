@@ -1,0 +1,87 @@
+{
+  "projectType": "infrastructure",
+  "projectName": "ImmortalWrt MT798x",
+  "projectDescription": "A custom ImmortalWrt firmware build system for MediaTek MT7981/MT7986 routers, providing optimized Wi-Fi drivers, hardware acceleration, and support for dozens of consumer router devices.",
+  "theme": "aspen",
+  "primaryColor": "#242b2c",
+  "lightColor": "#040404",
+  "darkColor": "#6a6a6d",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "supported-devices"
+            ]
+          },
+          {
+            "group": "Building Firmware",
+            "pages": [
+              "building/requirements",
+              "building/configuration",
+              "building/compiling",
+              "building/defconfig"
+            ]
+          },
+          {
+            "group": "Device Support",
+            "pages": [
+              "devices/mt7986-ax6000",
+              "devices/mt7981-ax3000",
+              "devices/flashing"
+            ]
+          },
+          {
+            "group": "MTK Features",
+            "pages": [
+              "features/wifi-driver",
+              "features/hardware-acceleration",
+              "features/luci-apps",
+              "features/feeds"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/kernel-patches",
+              "advanced/custom-packages",
+              "advanced/troubleshooting"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "MT7981 (AX3000) and MT7986 (AX6000/AX7800/AX8400) SoC support",
+    "Upstream MediaTek Wi-Fi driver (mt_wifi) with Wi-Fi 6 / 802.11ax",
+    "Hardware flow offload via WARP driver for maximum NAT throughput",
+    "Support for 40+ consumer router models (Xiaomi, CMCC, GL.iNet, Banana Pi, Ruijie, JCG, etc.)",
+    "MTK-specific LuCI applications: luci-app-mtk, luci-app-mtwifi-cfg, luci-app-turboacc-mtk",
+    "Multiple storage targets: SPI-NOR, SPI-NAND (UBI), eMMC, SD card",
+    "Pre-built defconfig profiles for MT7981-AX3000, MT7986-AX6000, MT7986-AX7800, MT7986-AX4200",
+    "Based on ImmortalWrt 21.02 with OpenWrt build system (feeds, menuconfig, opkg)"
+  ],
+  "publicApiSurface": [
+    "make menuconfig — interactive firmware configuration",
+    "make -j$(nproc) — build firmware images",
+    "./scripts/feeds update -a — update package feeds",
+    "./scripts/feeds install -a — install feed packages",
+    "defconfig/mt7981-ax3000.config — MT7981 AX3000 default config",
+    "defconfig/mt7986-ax6000.config — MT7986 AX6000 default config",
+    "defconfig/mt7986-ax6000-256m.config — MT7986 AX6000 low memory config",
+    "defconfig/mt7986-ax7800.config — MT7986 AX7800 default config",
+    "defconfig/mt7986-ax4200.config — MT7986 AX4200 default config",
+    "package/mtk/drivers/mt_wifi — MediaTek Wi-Fi kernel driver",
+    "package/mtk/drivers/warp — Hardware flow offload (WED/WARP) driver",
+    "package/mtk/drivers/conninfra — Connectivity infrastructure driver",
+    "package/mtk/applications/luci-app-mtk — MTK wireless LuCI panel",
+    "package/mtk/applications/luci-app-turboacc-mtk — Hardware acceleration LuCI app",
+    "package/mtk/applications/luci-app-mtwifi-cfg — MTK Wi-Fi configuration app"
+  ]
+}

@@ -1,0 +1,57 @@
+---
+title: "Introduction"
+description: "ImmortalWrt MT798x is a custom OpenWrt-based firmware build system targeting MediaTek MT7981 and MT7986 Wi-Fi 6 SoCs."
+---
+
+## What is ImmortalWrt MT798x?
+
+ImmortalWrt MT798x is a downstream fork of [ImmortalWrt](https://github.com/immortalwrt/immortalwrt) maintained by [hanwckf](https://github.com/hanwckf). It specializes in MediaTek MT7981 and MT7986 SoC-based routers, shipping the vendor MTK Wi-Fi driver and hardware-specific optimizations that are not available in standard ImmortalWrt or upstream OpenWrt builds.
+
+ImmortalWrt itself is a fork of OpenWrt that ports additional packages, supports more devices, and permits non-upstreamable patches in order to achieve better performance — especially for users in mainland China. The MT798x variant takes this further by integrating the closed-source MTK wireless driver stack and MediaTek hardware acceleration modules for these two SoC families.
+
+## Target SoCs
+
+| SoC | Wi-Fi standard | Typical use |
+|-----|---------------|-------------|
+| MT7981 | Wi-Fi 6 (AX3000 class) | Single-band or dual-band mid-range routers |
+| MT7986 | Wi-Fi 6 (AX6000 / AX7800 class) | High-end dual-band and tri-band routers |
+
+## Key features
+
+- **MTK Wi-Fi driver** — Uses the proprietary MediaTek `mt_wifi` driver (driver version 7673) instead of the open-source `mac80211` stack, providing better compatibility and performance on MT7981/MT7986 hardware.
+- **Hardware NAT acceleration** — Ships `kmod-mediatek_hnat` and the `luci-app-turboacc-mtk` package for MediaTek hardware network acceleration (HNAT/WARP).
+- **WED/WARPv2 support** — Wireless Ethernet Dispatch (WED) and WARPv2 offload engine enabled for improved throughput.
+- **Wide storage support** — Supports SPI-NOR, SPI-NAND/UBI, eMMC, and SD card storage depending on the device.
+- **Per-device rootfs** — Builds per-device root filesystems so a single build run produces images for all configured devices.
+- **WPA3, 802.11k/r/w** — Full WPA3, fast BSS transition (802.11r), radio resource management (802.11k), and Protected Management Frames (802.11w) support.
+- **Based on kernel 5.4** — Targets the Linux 5.4 LTS kernel via the OpenWrt 21.02-series feed base.
+
+## Build system architecture
+
+The project reuses the standard OpenWrt build system (buildroot). Source feeds are defined in `feeds.conf.default` and point to the ImmortalWrt package and LuCI repositories at the `openwrt-21.02` branch:
+
+```text
+src-git-full packages https://github.com/immortalwrt/packages.git;openwrt-21.02
+src-git-full luci     https://github.com/immortalwrt/luci.git;openwrt-21.02
+src-git-full routing  https://github.com/openwrt/routing.git;openwrt-21.02
+src-git-full telephony https://github.com/openwrt/telephony.git;openwrt-21.02
+```
+
+Device image definitions live under `target/linux/mediatek/image/mt7981.mk` and `mt7986.mk`. Pre-built defconfigs for each supported hardware class are provided in the `defconfig/` directory.
+
+The MTK Wi-Fi driver and conninfra bus driver are built as kernel modules (`kmod-mt_wifi`, `kmod-conninfra`) and loaded at runtime. Wi-Fi configuration is managed through the `mtwifi-cfg` package and its LuCI app (`luci-app-mtwifi-cfg`).
+
+<Note>
+  Default login address: [http://192.168.1.1](http://192.168.1.1) or [http://immortalwrt.lan](http://immortalwrt.lan). Username: **root**. Password: none.
+</Note>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Clone the repository, configure a defconfig, and build your first firmware image.
+  </Card>
+  <Card title="Supported Devices" icon="router" href="/supported-devices">
+    Browse the full list of MT7981 and MT7986 devices supported by this build system.
+  </Card>
+</CardGroup>

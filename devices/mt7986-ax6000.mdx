@@ -1,0 +1,90 @@
+---
+title: "MT7986 — AX6000 / AX7800 Devices"
+description: "Supported consumer router models based on the MediaTek MT7986 SoC, including AX6000 and AX7800 class devices."
+---
+
+The MT7986 (Filogic 830) is MediaTek's high-performance dual-core ARM Cortex-A53 SoC supporting Wi-Fi 6 with dual-band concurrent operation. It is used in AX6000, AX7800, and AX8400 class routers.
+
+## Supported consumer devices
+
+| Vendor | Model | Storage | Notes |
+|--------|-------|---------|-------|
+| Xiaomi | Redmi Router AX6000 | SPI-NAND/UBI | Use `-stock` variant for initial flash from stock firmware |
+| Xiaomi | Redmi Router AX6000 (stock layout) | SPI-NAND | Stock partition layout |
+| GL.iNet | GL-MT6000 | eMMC | factory.bin flashes raw |
+| JDCloud | RE-CP-03 | eMMC | |
+| Ruijie | RG-X60 Pro | eMMC | Use `-stock` variant for initial flash |
+| Ruijie | RG-X60 Pro (stock layout) | eMMC | Stock partition layout |
+| TP-Link | TL-XDR6086 | SPI-NAND/UBI | Includes USB packages |
+| TP-Link | TL-XDR6088 | SPI-NAND/UBI | Includes USB packages |
+| Banana Pi | BPI-R3 NAND | SPI-NAND/UBI | Includes USB + WWAN packages |
+| Banana Pi | BPI-R3 eMMC | eMMC | Includes USB + WWAN packages |
+| Banana Pi | BPI-R3MINI NAND | SPI-NAND/UBI | 65 MB or 110 MB UBI layout |
+| Banana Pi | BPI-R3MINI eMMC | eMMC | |
+| Netcore | N60 | SPI-NAND/UBI | |
+| Zyxel | EX5700 | SPI-NAND/UBI | 256k blocksize |
+
+## Which defconfig to use
+
+<Tabs>
+  <Tab title="Standard MT7986 (AX6000)">
+    For most MT7986 boards with ≥ 512 MB RAM:
+    ```bash
+    cp -f defconfig/mt7986-ax6000.config .config
+    ```
+    Targets: Xiaomi Redmi AX6000, GL-MT6000, JDCloud RE-CP-03, Ruijie RG-X60 Pro, TP-Link TL-XDR6086/6088.
+  </Tab>
+  <Tab title="MT7986 AX6000 256 MB">
+    For boards with only 256 MB RAM:
+    ```bash
+    cp -f defconfig/mt7986-ax6000-256m.config .config
+    ```
+    Reduces memory footprint by trimming optional kernel features.
+  </Tab>
+  <Tab title="MT7986 AX7800">
+    For tri-band AX7800 configurations:
+    ```bash
+    cp -f defconfig/mt7986-ax7800.config .config
+    ```
+  </Tab>
+  <Tab title="MT7986 AX4200">
+    For AX4200 configurations:
+    ```bash
+    cp -f defconfig/mt7986-ax4200.config .config
+    ```
+  </Tab>
+</Tabs>
+
+## Image types
+
+| Image | Use case |
+|-------|----------|
+| `sysupgrade.bin` | Upgrading from existing OpenWrt or ImmortalWrt |
+| `factory.bin` | Initial flash on SPI-NAND/UBI devices from stock firmware |
+
+<Warning>
+Always verify that the image filename matches your exact device model. Flashing an incorrect image can brick your router.
+</Warning>
+
+<Note>
+The `-stock` device variants (e.g. `xiaomi_redmi-router-ax6000-stock`) use the stock partition layout and are intended for the initial flash from Xiaomi's stock firmware. After initial flashing, use the standard `sysupgrade.bin` for future upgrades.
+</Note>
+
+## MediaTek reference boards
+
+These reference/evaluation boards are also supported but intended for development use:
+
+| Model | Storage |
+|-------|---------|
+| mt7986a-ax6000-spim-nor-rfb | SPI-NOR |
+| mt7986a-ax6000-spim-nand-rfb | SPI-NAND/UBI |
+| mt7986a-ax6000-snfi-nand-rfb | SPI-NAND/UBI |
+| mt7986a-ax6000-emmc-rfb | eMMC |
+| mt7986a-ax6000-2500wan-spim-nand-rfb | SPI-NAND/UBI |
+| mt7986b-ax6000-spim-nand-rfb | SPI-NAND/UBI |
+| mt7986b-ax6000-emmc-rfb | eMMC |
+| MTK7986 FPGA | — |
+
+<Card title="Flashing Guide" icon="bolt" href="/devices/flashing">
+  Learn how to flash firmware onto your MT7986 device.
+</Card>

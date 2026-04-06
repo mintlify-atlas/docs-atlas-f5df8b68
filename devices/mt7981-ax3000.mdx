@@ -1,0 +1,80 @@
+---
+title: "MT7981 — AX3000 Devices"
+description: "Supported consumer router models based on the MediaTek MT7981 SoC, covering AX3000 class Wi-Fi 6 routers."
+---
+
+The MT7981 (Filogic 820) is MediaTek's mid-range dual-core ARM Cortex-A53 SoC for AX3000 class Wi-Fi 6 routers. It powers a wide range of popular consumer routers.
+
+Use `defconfig/mt7981-ax3000.config` for all MT7981 devices:
+
+```bash
+cp -f defconfig/mt7981-ax3000.config .config
+```
+
+<Note>
+The default defconfig enables a curated set of devices. Devices defined in `target/linux/mediatek/image/mt7981.mk` but not included in the defconfig (such as the iKuai Q3000, GL-X3000, GL-XE3000, and NRADIO WT9103 512M variant) can be added manually via `make menuconfig` under **Target Devices**.
+</Note>
+
+## Supported consumer devices
+
+| Vendor | Model | Storage | Notes |
+|--------|-------|---------|-------|
+| Xiaomi | Mi Router WR30U (stock layout) | SPI-NAND | Initial flash from stock |
+| Xiaomi | Mi Router WR30U (112M UBI) | SPI-NAND/UBI | Expanded layout |
+| Xiaomi | Mi Router AX3000T (stock layout) | SPI-NAND | Initial flash from stock |
+| Xiaomi | Mi Router AX3000T | SPI-NAND/UBI | Standard layout |
+| Xiaomi | Mi Router AX3000T with AN8855 (stock) | SPI-NAND | AN8855 switch variant |
+| Xiaomi | Mi Router AX3000T with AN8855 | SPI-NAND/UBI | AN8855 switch variant |
+| CMCC | A10 | SPI-NAND/UBI | |
+| CMCC | RAX3000M NAND | SPI-NAND/UBI | Includes USB + Samba |
+| CMCC | RAX3000M eMMC | eMMC | Includes USB + Samba |
+| CMCC | XR30 NAND | SPI-NAND/UBI | Includes USB + Samba |
+| CMCC | XR30 eMMC | eMMC | Includes USB + Samba |
+| GL.iNet | GL-MT3000 | SPI-NAND/UBI | Includes USB + fan control |
+| GL.iNet | GL-MT2500 | eMMC | Includes USB + Samba |
+| GL.iNet | GL-X3000 | eMMC | Fan control, no UBI |
+| GL.iNet | GL-XE3000 | eMMC | Fan control, no UBI |
+| JCG | Q30 | SPI-NAND/UBI | |
+| iKuai | Q3000 | SPI-NAND/UBI | |
+| 360 | T7 | SPI-NAND/UBI | 36 MB or 108 MB UBI layout |
+| ABT | ASR3000 | SPI-NAND/UBI | |
+| CETRON | CT3003 | SPI-NAND/UBI | |
+| H3C | NX30 Pro | SPI-NAND/UBI | |
+| HONOR | FUR-602 | SPI-NAND/UBI | |
+| KONKA | KOMI A31 | SPI-NAND/UBI | |
+| Imou | LC-HX3001 | SPI-NAND/UBI | |
+| Nokia | EA0326GMP | SPI-NAND/UBI | |
+| Newland | NL-WR8103 | SPI-NAND/UBI | |
+| Newland | NL-WR9103 | SPI-NAND/UBI | |
+| NRADIO | WT9103 | SPI-NAND/UBI | 128 MB or 512 MB flash variant |
+| Routerich | AX3000 | SPI-NAND/UBI | Includes USB packages |
+| Livinet | ZR-3020 | SPI-NAND/UBI | |
+| Ruijie | RG-X30E (stock layout) | SPI-NAND/UBI | Initial flash from stock |
+| Ruijie | RG-X30E (firmware2 layout) | SPI-NAND/UBI | Alternate layout |
+| Ruijie | RG-X30E | SPI-NAND/UBI | Standard layout |
+| Ruijie | RG-X30E Pro (stock layout) | SPI-NAND/UBI | Initial flash from stock |
+| Ruijie | RG-X30E Pro (firmware2 layout) | SPI-NAND/UBI | Alternate layout |
+| Ruijie | RG-X30E Pro | SPI-NAND/UBI | Standard layout |
+| CLT | R30B1 | SPI-NAND/UBI | 65 MB or 112 MB UBI layout |
+
+## Stock vs. expanded layouts
+
+Several MT7981 devices have multiple image variants:
+
+- **`-stock` suffix** — Uses the original stock firmware partition layout. Use this image when flashing from the factory/stock firmware for the first time.
+- **Standard or `-112m`/`-108m` suffix** — Uses an expanded UBI layout that allocates more space to the rootfs. Use this after initial flashing, or if you reflash via TFTP recovery.
+
+<Tip>
+For Xiaomi WR30U and AX3000T, flash the `-stock` image first via the stock firmware web UI, then upgrade to the standard image via LuCI or sysupgrade for the expanded layout.
+</Tip>
+
+## Image types
+
+| Image | Use case |
+|-------|----------|
+| `sysupgrade.bin` | Upgrading from existing OpenWrt or ImmortalWrt |
+| `factory.bin` | Initial flash on SPI-NAND/UBI devices from stock firmware |
+
+<Card title="Flashing Guide" icon="bolt" href="/devices/flashing">
+  Learn how to flash firmware onto your MT7981 device.
+</Card>
